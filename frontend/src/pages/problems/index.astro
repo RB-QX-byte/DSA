@@ -1,181 +1,721 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import { problemCatalog } from '../../data/problems';
 
-// Sample problem data (in a real app, this would come from an API)
-const problems = [
-  {
-    id: 1,
-    slug: 'two-sum',
-    title: 'Two Sum',
-    difficulty: 'Easy',
-    difficultyColor: 'text-success',
-    tags: ['Array', 'Hash Table'],
-    acceptanceRate: 49.2,
-    description: 'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.'
-  },
-  {
-    id: 2,
-    slug: 'maximum-subarray',
-    title: 'Maximum Subarray',
-    difficulty: 'Medium',
-    difficultyColor: 'text-warning',
-    tags: ['Array', 'Dynamic Programming'],
-    acceptanceRate: 54.8,
-    description: 'Given an integer array nums, find the contiguous subarray which has the largest sum and return its sum.'
-  },
-  {
-    id: 3,
-    slug: 'binary-tree-inorder-traversal',
-    title: 'Binary Tree Inorder Traversal',
-    difficulty: 'Easy',
-    difficultyColor: 'text-success',
-    tags: ['Tree', 'Stack', 'Recursion'],
-    acceptanceRate: 67.1,
-    description: 'Given the root of a binary tree, return the inorder traversal of its nodes values.'
-  },
-  {
-    id: 4,
-    slug: 'merge-intervals',
-    title: 'Merge Intervals',
-    difficulty: 'Medium',
-    difficultyColor: 'text-warning',
-    tags: ['Array', 'Sorting'],
-    acceptanceRate: 42.5,
-    description: 'Given an array of intervals, merge all overlapping intervals.'
-  },
-  {
-    id: 5,
-    slug: 'word-ladder',
-    title: 'Word Ladder',
-    difficulty: 'Hard',
-    difficultyColor: 'text-danger',
-    tags: ['Hash Table', 'String', 'BFS'],
-    acceptanceRate: 35.7,
-    description: 'Given two words, find the length of shortest transformation sequence from beginWord to endWord.'
-  },
-  {
-    id: 6,
-    slug: 'reverse-linked-list',
-    title: 'Reverse Linked List',
-    difficulty: 'Easy',
-    difficultyColor: 'text-success',
-    tags: ['Linked List', 'Recursion'],
-    acceptanceRate: 72.3,
-    description: 'Given the head of a singly linked list, reverse the list, and return the reversed list.'
-  }
-];
+const problems = problemCatalog;
+const difficulties = ['Easy', 'Medium', 'Hard'];
+const tags = Array.from(
+  new Set(problems.flatMap(problem => problem.tags)),
+).sort();
+
+const stats = {
+  total: problems.length,
+  easy: problems.filter(problem => problem.difficulty === 'Easy').length,
+  medium: problems.filter(problem => problem.difficulty === 'Medium').length,
+  hard: problems.filter(problem => problem.difficulty === 'Hard').length,
+  averageAcceptance: (
+    problems.reduce((sum, problem) => sum + problem.acceptanceRate, 0) /
+    problems.length
+  ).toFixed(1),
+};
+
+const spotlightProblem = [...problems].sort((a, b) => {
+  const difficultyWeight = { Easy: 1, Medium: 2, Hard: 3 };
+  return (
+    difficultyWeight[b.difficulty] - difficultyWeight[a.difficulty] ||
+    b.acceptanceRate - a.acceptanceRate
+  );
+})[0];
 ---
 
-<MainLayout title="Problems" description="Browse and solve competitive programming problems to improve your coding skills.">
-  <div class="container py-8">
-    <!-- Page Header -->
-    <div class="mb-8">
-      <h1 class="text-3xl md:text-4xl font-bold mb-4">Problems</h1>
-      <p class="text-secondary text-lg">
-        Sharpen your programming skills with our curated collection of problems.
-      </p>
-    </div>
-    
-    <!-- Filters and Search -->
-    <div class="mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
-      <div class="flex flex-wrap gap-2">
-        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
-          All
-        </button>
-        <button class="px-4 py-2 bg-secondary text-secondary hover:bg-tertiary transition-colors">
-          Easy
-        </button>
-        <button class="px-4 py-2 bg-secondary text-secondary hover:bg-tertiary transition-colors">
-          Medium
-        </button>
-        <button class="px-4 py-2 bg-secondary text-secondary hover:bg-tertiary transition-colors">
-          Hard
-        </button>
+<MainLayout
+  title="Problems"
+  description="Browse, filter, and track competitive programming problems with richer discovery tools."
+>
+  <div class="container py-8 problem-explorer">
+    <section class="hero-panel mb-8">
+      <div>
+        <p class="eyebrow">Problem Explorer</p>
+        <h1 class="text-3xl md:text-5xl font-bold mb-4"
+          >Find your next coding challenge faster.</h1
+        >
+        <p class="text-secondary text-lg max-w-3xl">
+          Search by topic, filter by difficulty, sort by acceptance rate, and
+          save a shortlist of problems you want to practice next.
+        </p>
       </div>
-      
-      <div class="flex-1 max-w-md">
-        <input 
-          type="search" 
-          placeholder="Search problems..." 
-          class="w-full px-4 py-2 border border-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+      <div class="hero-stats" aria-label="Problem catalog statistics">
+        <article>
+          <strong>{stats.total}</strong>
+          <span>Total problems</span>
+        </article>
+        <article>
+          <strong>{stats.averageAcceptance}%</strong>
+          <span>Average acceptance</span>
+        </article>
+        <article>
+          <strong>{stats.easy}/{stats.medium}/{stats.hard}</strong>
+          <span>Easy / Medium / Hard</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="spotlight-card mb-8" aria-labelledby="spotlight-title">
+      <div>
+        <p class="eyebrow">Challenge Spotlight</p>
+        <h2 id="spotlight-title" class="text-2xl font-bold mb-3"
+          >{spotlightProblem.title}</h2
+        >
+        <p class="text-secondary mb-4">{spotlightProblem.description}</p>
+        <div class="spotlight-meta">
+          <span
+            class={`difficulty-badge difficulty-${spotlightProblem.difficulty.toLowerCase()}`}
+            >{spotlightProblem.difficulty}</span
+          >
+          <span>{spotlightProblem.acceptanceRate}% acceptance</span>
+          <span>{spotlightProblem.tags.join(' • ')}</span>
+        </div>
+      </div>
+      <a href={`/problems/${spotlightProblem.slug}`} class="spotlight-link"
+        >Open challenge</a
+      >
+    </section>
+
+    <section class="controls-panel mb-6" aria-label="Problem filters">
+      <div class="search-wrap">
+        <label class="sr-only" for="problem-search">Search problems</label>
+        <input
+          id="problem-search"
+          type="search"
+          placeholder="Search by title, tag, or description"
+          autocomplete="off"
         />
       </div>
-    </div>
-    
-    <!-- Problems List -->
-    <div class="grid gap-4">
-      {problems.map((problem) => (
-        <article class="bg-primary border border-primary rounded-lg p-6 hover:shadow-md transition-shadow">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div class="flex-1">
-              <div class="flex items-center gap-4 mb-2">
+
+      <div class="control-grid">
+        <label>
+          <span>Difficulty</span>
+          <select id="difficulty-filter">
+            <option value="all">All difficulties</option>
+            {
+              difficulties.map(difficulty => (
+                <option value={difficulty}>{difficulty}</option>
+              ))
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Topic</span>
+          <select id="tag-filter">
+            <option value="all">All topics</option>
+            {tags.map(tag => <option value={tag}>{tag}</option>)}
+          </select>
+        </label>
+
+        <label>
+          <span>Sort by</span>
+          <select id="sort-filter">
+            <option value="featured">Featured</option>
+            <option value="acceptance-desc">Highest acceptance</option>
+            <option value="acceptance-asc">Lowest acceptance</option>
+            <option value="title-asc">Title A-Z</option>
+            <option value="difficulty-desc">Difficulty</option>
+          </select>
+        </label>
+
+        <label class="bookmark-toggle">
+          <input id="bookmarked-only" type="checkbox" />
+          <span>Show bookmarked only</span>
+        </label>
+      </div>
+
+      <div class="tag-pills" aria-label="Quick topic filters">
+        <button class="tag-pill is-active" type="button" data-tag-pill="all"
+          >All</button
+        >
+        {
+          tags.slice(0, 8).map(tag => (
+            <button class="tag-pill" type="button" data-tag-pill={tag}>
+              {tag}
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="results-toolbar mb-4" aria-live="polite">
+      <p id="results-summary">Showing {problems.length} curated problems.</p>
+      <button id="reset-filters" type="button" class="reset-button"
+        >Reset filters</button
+      >
+    </section>
+
+    <section id="problem-results" class="grid gap-4">
+      {
+        problems.map((problem, index) => (
+          <article
+            class="problem-card"
+            data-problem-card
+            data-title={problem.title.toLowerCase()}
+            data-description={problem.description.toLowerCase()}
+            data-difficulty={problem.difficulty}
+            data-tags={problem.tags.join('|').toLowerCase()}
+            data-acceptance={problem.acceptanceRate}
+            data-order={index}
+            data-slug={problem.slug}
+          >
+            <div class="problem-primary">
+              <div class="problem-heading">
                 <h2 class="text-xl font-semibold">
-                  <a href={`/problems/${problem.slug}`} class="hover:text-primary transition-colors">
-                    {problem.title}
-                  </a>
+                  <a href={`/problems/${problem.slug}`}>{problem.title}</a>
                 </h2>
-                <span class={`px-2 py-1 text-sm font-medium rounded ${problem.difficultyColor}`}>
+                <span
+                  class={`difficulty-badge difficulty-${problem.difficulty.toLowerCase()}`}
+                >
                   {problem.difficulty}
                 </span>
               </div>
-              
-              <p class="text-secondary mb-3 line-clamp-2">
-                {problem.description}
-              </p>
-              
-              <div class="flex flex-wrap gap-2 mb-2">
-                {problem.tags.map((tag) => (
-                  <span class="px-2 py-1 bg-secondary text-secondary text-sm rounded">
-                    {tag}
-                  </span>
+
+              <p class="text-secondary mb-3">{problem.description}</p>
+
+              <div class="problem-tags">
+                {problem.tags.map(tag => (
+                  <span class="topic-chip">{tag}</span>
                 ))}
               </div>
             </div>
-            
-            <div class="flex flex-col items-end gap-2">
-              <div class="text-sm text-secondary">
-                {problem.acceptanceRate}% accepted
+
+            <div class="problem-secondary">
+              <dl>
+                <div>
+                  <dt>Acceptance</dt>
+                  <dd>{problem.acceptanceRate}%</dd>
+                </div>
+                <div>
+                  <dt>Focus</dt>
+                  <dd>{problem.tags[0]}</dd>
+                </div>
+              </dl>
+
+              <div class="problem-actions">
+                <button
+                  type="button"
+                  class="bookmark-button"
+                  data-bookmark-button={problem.slug}
+                  aria-pressed="false"
+                >
+                  ☆ Save
+                </button>
+                <a href={`/problems/${problem.slug}`} class="solve-link">
+                  Solve
+                </a>
               </div>
-              <a 
-                href={`/problems/${problem.slug}`} 
-                class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
-              >
-                Solve
-              </a>
             </div>
-          </div>
-        </article>
-      ))}
-    </div>
-    
-    <!-- Pagination -->
-    <div class="mt-8 flex justify-center">
-      <nav class="flex gap-2" aria-label="Pagination">
-        <button class="px-3 py-2 bg-secondary text-secondary rounded-lg hover:bg-tertiary transition-colors disabled:opacity-50" disabled>
-          Previous
-        </button>
-        <button class="px-3 py-2 bg-primary text-white rounded-lg">
-          1
-        </button>
-        <button class="px-3 py-2 bg-secondary text-secondary rounded-lg hover:bg-tertiary transition-colors">
-          2
-        </button>
-        <button class="px-3 py-2 bg-secondary text-secondary rounded-lg hover:bg-tertiary transition-colors">
-          3
-        </button>
-        <button class="px-3 py-2 bg-secondary text-secondary rounded-lg hover:bg-tertiary transition-colors">
-          Next
-        </button>
-      </nav>
+          </article>
+        ))
+      }
+    </section>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <h2 class="text-2xl font-semibold mb-3"
+        >No problems match your filters.</h2
+      >
+      <p class="text-secondary mb-4"
+        >Try a different topic, difficulty, or reset everything to explore the
+        full catalog again.</p
+      >
+      <button type="button" class="reset-button" data-empty-reset
+        >Clear filters</button
+      >
     </div>
   </div>
 </MainLayout>
 
+<script>
+  const storageKeys = {
+    filters: 'codearena-problem-filters',
+    bookmarks: 'codearena-problem-bookmarks',
+  };
+
+  const difficultyRank = { Easy: 1, Medium: 2, Hard: 3 };
+  const cards = Array.from(document.querySelectorAll('[data-problem-card]'));
+  const searchInput = document.getElementById('problem-search');
+  const difficultyFilter = document.getElementById('difficulty-filter');
+  const tagFilter = document.getElementById('tag-filter');
+  const sortFilter = document.getElementById('sort-filter');
+  const bookmarkedOnly = document.getElementById('bookmarked-only');
+  const summary = document.getElementById('results-summary');
+  const results = document.getElementById('problem-results');
+  const emptyState = document.getElementById('empty-state');
+  const resetButtons = document.querySelectorAll(
+    '#reset-filters, [data-empty-reset]',
+  );
+  const tagPills = Array.from(document.querySelectorAll('[data-tag-pill]'));
+
+  const defaultFilters = {
+    search: '',
+    difficulty: 'all',
+    tag: 'all',
+    sort: 'featured',
+    bookmarkedOnly: false,
+  };
+
+  const loadJson = (key, fallback) => {
+    try {
+      const value = window.localStorage.getItem(key);
+      return value ? JSON.parse(value) : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  let filters = {
+    ...defaultFilters,
+    ...loadJson(storageKeys.filters, defaultFilters),
+  };
+  let bookmarks = new Set(loadJson(storageKeys.bookmarks, []));
+
+  const syncControls = () => {
+    searchInput.value = filters.search;
+    difficultyFilter.value = filters.difficulty;
+    tagFilter.value = filters.tag;
+    sortFilter.value = filters.sort;
+    bookmarkedOnly.checked = filters.bookmarkedOnly;
+
+    tagPills.forEach(pill => {
+      pill.classList.toggle('is-active', pill.dataset.tagPill === filters.tag);
+    });
+  };
+
+  const persistState = () => {
+    window.localStorage.setItem(storageKeys.filters, JSON.stringify(filters));
+    window.localStorage.setItem(
+      storageKeys.bookmarks,
+      JSON.stringify(Array.from(bookmarks)),
+    );
+  };
+
+  const refreshBookmarks = () => {
+    document.querySelectorAll('[data-bookmark-button]').forEach(button => {
+      const slug = button.dataset.bookmarkButton;
+      const active = bookmarks.has(slug);
+      button.setAttribute('aria-pressed', String(active));
+      button.textContent = active ? '★ Saved' : '☆ Save';
+      button.classList.toggle('is-saved', active);
+    });
+  };
+
+  const applyFilters = () => {
+    const visibleCards = cards.filter(card => {
+      const searchMatch =
+        !filters.search ||
+        card.dataset.title.includes(filters.search) ||
+        card.dataset.description.includes(filters.search) ||
+        card.dataset.tags.includes(filters.search);
+
+      const difficultyMatch =
+        filters.difficulty === 'all' ||
+        card.dataset.difficulty === filters.difficulty;
+      const tagMatch =
+        filters.tag === 'all' ||
+        card.dataset.tags.split('|').includes(filters.tag.toLowerCase());
+      const bookmarkMatch =
+        !filters.bookmarkedOnly || bookmarks.has(card.dataset.slug);
+
+      const visible =
+        searchMatch && difficultyMatch && tagMatch && bookmarkMatch;
+      card.hidden = !visible;
+      return visible;
+    });
+
+    const sortedCards = [...visibleCards].sort((left, right) => {
+      switch (filters.sort) {
+        case 'acceptance-desc':
+          return (
+            Number(right.dataset.acceptance) - Number(left.dataset.acceptance)
+          );
+        case 'acceptance-asc':
+          return (
+            Number(left.dataset.acceptance) - Number(right.dataset.acceptance)
+          );
+        case 'title-asc':
+          return left.dataset.title.localeCompare(right.dataset.title);
+        case 'difficulty-desc':
+          return (
+            difficultyRank[right.dataset.difficulty] -
+            difficultyRank[left.dataset.difficulty]
+          );
+        default:
+          return Number(left.dataset.order) - Number(right.dataset.order);
+      }
+    });
+
+    sortedCards.forEach(card => results.appendChild(card));
+
+    summary.textContent = `Showing ${visibleCards.length} of ${cards.length} problems${filters.bookmarkedOnly ? ' from your saved list' : ''}.`;
+    emptyState.hidden = visibleCards.length > 0;
+    results.hidden = visibleCards.length === 0;
+    persistState();
+    refreshBookmarks();
+  };
+
+  searchInput.addEventListener('input', event => {
+    filters.search = event.target.value.trim().toLowerCase();
+    applyFilters();
+  });
+
+  difficultyFilter.addEventListener('change', event => {
+    filters.difficulty = event.target.value;
+    applyFilters();
+  });
+
+  tagFilter.addEventListener('change', event => {
+    filters.tag = event.target.value;
+    syncControls();
+    applyFilters();
+  });
+
+  sortFilter.addEventListener('change', event => {
+    filters.sort = event.target.value;
+    applyFilters();
+  });
+
+  bookmarkedOnly.addEventListener('change', event => {
+    filters.bookmarkedOnly = event.target.checked;
+    applyFilters();
+  });
+
+  tagPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      filters.tag = pill.dataset.tagPill;
+      if (filters.tag !== 'all') {
+        tagFilter.value = filters.tag;
+      }
+      syncControls();
+      applyFilters();
+    });
+  });
+
+  resetButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      filters = { ...defaultFilters };
+      syncControls();
+      applyFilters();
+    });
+  });
+
+  document.querySelectorAll('[data-bookmark-button]').forEach(button => {
+    button.addEventListener('click', () => {
+      const slug = button.dataset.bookmarkButton;
+      if (bookmarks.has(slug)) {
+        bookmarks.delete(slug);
+      } else {
+        bookmarks.add(slug);
+      }
+      applyFilters();
+    });
+  });
+
+  syncControls();
+  applyFilters();
+  refreshBookmarks();
+</script>
+
 <style>
-  .line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+  .problem-explorer {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .hero-panel,
+  .spotlight-card,
+  .controls-panel,
+  .problem-card,
+  .empty-state {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(99, 102, 241, 0.14);
+    border-radius: 1.5rem;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(16px);
+  }
+
+  .hero-panel {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    padding: 2rem;
+  }
+
+  .hero-stats {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .hero-stats article,
+  .problem-secondary dl div {
+    padding: 1rem;
+    border-radius: 1rem;
+    background: rgba(99, 102, 241, 0.08);
+  }
+
+  .hero-stats strong,
+  .problem-secondary dd {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .hero-stats span,
+  .problem-secondary dt,
+  .spotlight-meta,
+  .results-toolbar,
+  .bookmark-toggle span {
+    color: var(--color-text-secondary);
+  }
+
+  .eyebrow {
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary-dark);
+  }
+
+  .spotlight-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.75rem 2rem;
+  }
+
+  .spotlight-meta,
+  .problem-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .spotlight-link,
+  .solve-link,
+  .reset-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0.85rem 1.2rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .spotlight-link,
+  .solve-link {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary),
+      var(--color-secondary)
+    );
+    color: white;
+    box-shadow: var(--shadow-colored);
+  }
+
+  .reset-button,
+  .bookmark-button {
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    background: rgba(99, 102, 241, 0.08);
+    color: var(--color-text-primary);
+  }
+
+  .controls-panel {
+    padding: 1.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .search-wrap input,
+  .control-grid select {
+    width: 100%;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    padding: 0.9rem 1rem;
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .control-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .control-grid label {
+    display: grid;
+    gap: 0.5rem;
+    font-weight: 600;
+  }
+
+  .bookmark-toggle {
+    align-content: end;
+  }
+
+  .bookmark-toggle input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-right: 0.5rem;
+  }
+
+  .tag-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .tag-pill,
+  .topic-chip,
+  .difficulty-badge {
+    border-radius: 999px;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .tag-pill {
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    background: transparent;
+    color: var(--color-text-secondary);
+  }
+
+  .tag-pill.is-active {
+    background: rgba(99, 102, 241, 0.12);
+    color: var(--color-primary-dark);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+
+  .topic-chip {
+    background: rgba(20, 184, 166, 0.12);
+    color: #0f766e;
+  }
+
+  .difficulty-easy {
+    background: rgba(16, 185, 129, 0.16);
+    color: #047857;
+  }
+
+  .difficulty-medium {
+    background: rgba(245, 158, 11, 0.18);
+    color: #b45309;
+  }
+
+  .difficulty-hard {
+    background: rgba(239, 68, 68, 0.16);
+    color: #b91c1c;
+  }
+
+  .results-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .problem-card {
+    display: grid;
+    grid-template-columns: 1.8fr 0.9fr;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .problem-heading,
+  .problem-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .problem-secondary {
+    display: grid;
+    gap: 1rem;
+    align-content: space-between;
+  }
+
+  .problem-secondary dl {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .bookmark-button {
+    border-radius: 999px;
+    padding: 0.8rem 1rem;
+    font-weight: 600;
+  }
+
+  .bookmark-button.is-saved {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #b45309;
+  }
+
+  .empty-state {
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
     overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 960px) {
+    .hero-panel,
+    .spotlight-card,
+    .problem-card {
+      grid-template-columns: 1fr;
+    }
+
+    .spotlight-card,
+    .results-toolbar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .control-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-panel,
+    .spotlight-card,
+    .controls-panel,
+    .problem-card,
+    .empty-state {
+      padding: 1.25rem;
+      border-radius: 1.2rem;
+    }
+
+    .control-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .problem-heading,
+    .problem-actions {
+      align-items: flex-start;
+      flex-direction: column;
+    }
   }
 </style>
